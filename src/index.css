@@ -1,47 +1,107 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+@import "react-day-picker/dist/style.css";
 
-@import './animations.css';
+/* Tailwind layers */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ---------- Base (fonts + dark defaults) ---------- */
+@layer base {
+  html, body, #root {
+    font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
 
+  /* Let native controls use the right palette and kill white flash */
+  html.dark { color-scheme: dark; }
 
-html, body, #root {
-  font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  /* Inputs / selects / textareas (override @tailwindcss/forms light defaults) */
+  .dark input[type="text"],
+  .dark input[type="email"],
+  .dark input[type="number"],
+  .dark input[type="search"],
+  .dark input[type="password"],
+  .dark input[type="date"],
+  .dark input[type="time"],
+  .dark select,
+  .dark textarea {
+    @apply bg-slate-800 text-slate-100 placeholder-slate-400
+           border border-slate-700;
+  }
+  .dark input:focus,
+  .dark select:focus,
+  .dark textarea:focus {
+    @apply ring-2 ring-indigo-500 border-slate-600 outline-none;
+  }
+  .dark input:disabled,
+  .dark select:disabled,
+  .dark textarea:disabled,
+  .dark input[readonly],
+  .dark textarea[readonly] {
+    @apply bg-slate-800/60 text-slate-400 border-slate-700;
+  }
+  .dark input[type="checkbox"],
+  .dark input[type="radio"] {
+    @apply accent-indigo-500 bg-slate-800 border-slate-700;
+  }
 }
 
-:root {
-  --brand:#1f2937; /* deeper slate for classic posh look */
-  --accent:#4f46e5;
-  --muted:#6b7280;
-  --card:#ffffff;
+/* ---------- Components (utility compositions) ---------- */
+@layer components {
+  :root {
+    --brand:#1f2937; /* deeper slate */
+    --accent:#4f46e5;
+    --muted:#6b7280;
+    --card:#ffffff;
+  }
+
+  .brand-gradient {
+    background: linear-gradient(135deg,#4f46e5, #06b6d4);
+  }
+
+  .card {
+    @apply bg-white dark:bg-slate-800
+           border border-slate-200 dark:border-slate-700
+           rounded-2xl p-5 shadow-soft;
+  }
+
+  .badge {
+    @apply px-2 py-0.5 rounded-full text-xs font-medium
+           bg-slate-100 text-slate-700
+           dark:bg-slate-700 dark:text-slate-200;
+  }
+
+  .link {
+    @apply underline underline-offset-4
+           text-indigo-600 hover:text-indigo-700
+           dark:text-indigo-300 hover:dark:text-indigo-200;
+  }
+
+  /* Reservation pill */
+  .res-pill {
+    border-radius: 10px;
+    padding: 6px 10px;
+    box-shadow: 0 6px 18px rgba(15,23,42,0.06);
+    @apply bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-transparent dark:border-slate-700;
+  }
+
+  /* Modal sizing helper */
+  .fixed .card { max-width: 680px; }
 }
 
-.brand-gradient {
-  background: linear-gradient(135deg,#4f46e5, #06b6d4);
-}
-
-.card {
-  @apply bg-white rounded-2xl p-5 shadow-soft;
-}
-.badge {
-  @apply px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100;
-}
-.link {
-  @apply text-indigo-600 hover:text-indigo-700 underline underline-offset-4;
-}
-
-/* refined sizes */
+/* ---------- Small tweaks ---------- */
 header .material-icons { font-size: 20px; }
 .material-icons { vertical-align: middle; }
 
-/* reservation pill */
-.res-pill {
-  border-radius: 10px;
-  padding: 6px 10px;
-  box-shadow: 0 6px 18px rgba(15,23,42,0.06);
-}
-
-/* modal */
-.fixed .card { max-width: 680px; }
+/* ---------- React Day Picker dark overrides ---------- */
+.dark .rdp { @apply text-slate-100; }
+.dark .rdp-months,
+.dark .rdp-table { @apply bg-slate-800; }
+.dark .rdp-head_cell { @apply text-slate-300; }
+.dark .rdp-caption_label { @apply text-slate-200; }
+.dark .rdp-day { @apply text-slate-100; }
+.dark .rdp-day:hover { @apply bg-slate-700; }
+.dark .rdp-day_selected,
+.dark .rdp-day_selected:focus-visible,
+.dark .rdp-day_selected:hover { @apply bg-indigo-600 text-white; }
+.dark .rdp-nav_button { @apply text-slate-200 hover:text-white; }

@@ -1,6 +1,9 @@
+// src/pages/InsertTransaction.jsx
 import { useState } from "react";
 import { addReservation, dbGet } from "../data/mock";
 import { formatISO } from "date-fns";
+import ModernDropdown from "../components/ModernDropdown";
+import { Country, State, City } from "country-state-city";
 
 export default function InsertTransaction() {
   const { rooms } = dbGet();
@@ -19,52 +22,39 @@ export default function InsertTransaction() {
     roomType: "",
     roomId: "",
     source: "Direct",
-    adults: 1,
-    children: 0,
+    adults: "",
+    children: "",
     checkIn: formatISO(new Date(), { representation: "date" }),
     checkOut: formatISO(new Date(), { representation: "date" }),
     status: "Reserved",
-
-    // Billing
     folio: [],
     payments: [],
     billTo: "Guest",
     companyName: "",
     paymentMode: "Cash/Bank",
     taxExempt: false,
-
-    // Notes
     specialInstructions: "",
     internalNotes: "",
-
-    // Reservation summary fields
-    roomCharge: 0,
-    extraCharges: 0,
-    discount: 0,
-    taxes: 0,
+    roomCharge: "",
+    extraCharges: "",
+    discount: "",
+    taxes: "",
   });
 
-  // smart update: convert numeric fields to numbers (so calculations are correct)
+  const numberKeys = ["adults", "children", "roomCharge", "extraCharges", "discount", "taxes"];
+
   function update(k, v) {
-    const numberKeys = [
-      "adults",
-      "children",
-      "roomCharge",
-      "extraCharges",
-      "discount",
-      "taxes",
-    ];
     setForm((prev) => ({
       ...prev,
-      [k]: numberKeys.includes(k) ? (v === "" ? 0 : Number(v)) : v,
+      [k]: numberKeys.includes(k) ? (v === "" ? "" : Number(v)) : v,
     }));
   }
 
-  // ---------------- Charges ----------------
+  // Charges
   function addCharge() {
     setForm((prev) => ({
       ...prev,
-      folio: [...prev.folio, { id: Date.now(), label: "", amount: 0 }],
+      folio: [...prev.folio, { id: Date.now(), label: "", amount: "" }],
     }));
   }
   function updateCharge(id, field, value) {
@@ -76,17 +66,14 @@ export default function InsertTransaction() {
     }));
   }
   function removeCharge(id) {
-    setForm((prev) => ({
-      ...prev,
-      folio: prev.folio.filter((c) => c.id !== id),
-    }));
+    setForm((prev) => ({ ...prev, folio: prev.folio.filter((c) => c.id !== id) }));
   }
 
-  // ---------------- Payments ----------------
+  // Payments
   function addPayment() {
     setForm((prev) => ({
       ...prev,
-      payments: [...prev.payments, { id: Date.now(), mode: "", amount: 0 }],
+      payments: [...prev.payments, { id: Date.now(), mode: "", amount: "" }],
     }));
   }
   function updatePayment(id, field, value) {
@@ -98,215 +85,245 @@ export default function InsertTransaction() {
     }));
   }
   function removePayment(id) {
-    setForm((prev) => ({
-      ...prev,
-      payments: prev.payments.filter((p) => p.id !== id),
-    }));
+    setForm((prev) => ({ ...prev, payments: prev.payments.filter((p) => p.id !== id) }));
   }
 
-  // ---------------- Submit ----------------
   function submit(e) {
     e.preventDefault();
     addReservation(form);
     alert("Reservation saved successfully!");
   }
 
-  // ---------------- Totals ----------------
   const totalCharges = form.folio.reduce((s, i) => s + Number(i.amount || 0), 0);
   const totalPaid = form.payments.reduce((s, i) => s + Number(i.amount || 0), 0);
-
-  // include folio item totals in net payable
   const netPayable =
-    Number(form.roomCharge || 0) +
-    Number(form.extraCharges || 0) +
-    Number(form.taxes || 0) +
+    (Number(form.roomCharge) || 0) +
+    (Number(form.extraCharges) || 0) +
+    (Number(form.taxes) || 0) +
     totalCharges -
-    Number(form.discount || 0);
-
+    (Number(form.discount) || 0);
   const balance = netPayable - totalPaid;
+
+  // Shared classes with complete light/dark variants for inputs/selects/textareas
+  const inputClass = [
+    "mt-1 w-full rounded-xl border px-3 py-2 shadow-sm",
+    "focus:outline-none focus:ring-2 focus:ring-indigo-500",
+    // light
+    "bg-white text-slate-900 border-slate-500 placeholder-slate-400",
+    "hover:border-slate-400",
+    // dark
+    "dark:bg-slate-800 dark:text-slate-100 dark:border-slate-600 dark:placeholder-slate-400",
+    "dark:hover:border-slate-900",
+  ].join(" ");
+
+  const cardClass = [
+    "card p-4 rounded-xl shadow-sm space-y-4",
+    "bg-white text-slate-800",
+    "dark:bg-slate-900 dark:text-slate-100",
+    "border border-slate-200 dark:border-slate-700",
+  ].join(" ");
+
+  const sectionLabel = "font-medium mb-2 text-slate-700 dark:text-slate-100";
+  const smallLabel = "text-sm text-gray-700 dark:text-slate-100";
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Insert Transaction</h1>
+      <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
+        Insert Transaction
+      </h1>
 
       <form onSubmit={submit} className="space-y-6">
         {/* Reservation Details */}
-        <div className="card p-4">
-          <div className="font-medium mb-3">Reservation Details</div>
+        <div className={cardClass}>
+          <div className={sectionLabel}>Reservation Details</div>
           <div className="grid gap-3 md:grid-cols-3">
             <div>
-              <label className="text-sm">Check-in</label>
+              <label className={smallLabel}>Check-in</label>
               <input
                 type="date"
                 value={form.checkIn}
                 onChange={(e) => update("checkIn", e.target.value)}
-                className="mt-1 w-full rounded-xl border px-2 py-1"
+                className={inputClass}
               />
             </div>
             <div>
-              <label className="text-sm">Check-out</label>
+              <label className={smallLabel}>Check-out</label>
               <input
                 type="date"
                 value={form.checkOut}
                 onChange={(e) => update("checkOut", e.target.value)}
-                className="mt-1 w-full rounded-xl border px-2 py-1"
+                className={inputClass}
               />
             </div>
+            <ModernDropdown
+              label="Booking Source"
+              options={["Direct", "OTA", "Agent"]}
+              value={form.source}
+              onChange={(v) => update("source", v)}
+            />
+            <ModernDropdown
+              label="Status"
+              options={["Reserved", "Checked-in", "Cancelled"]}
+              value={form.status}
+              onChange={(v) => update("status", v)}
+            />
             <div>
-              <label className="text-sm">Booking Source</label>
-              <select
-                value={form.source}
-                onChange={(e) => update("source", e.target.value)}
-                className="mt-1 w-full rounded-xl border px-2 py-1"
-              >
-                <option>Direct</option>
-                <option>OTA</option>
-                <option>Agent</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-sm">Status</label>
-              <select
-                value={form.status}
-                onChange={(e) => update("status", e.target.value)}
-                className="mt-1 w-full rounded-xl border px-2 py-1"
-              >
-                <option>Reserved</option>
-                <option>Checked-in</option>
-                <option>Cancelled</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-sm">Adults</label>
+              <label className={smallLabel}>Adults</label>
               <input
                 type="number"
                 value={form.adults}
-                onChange={(e) => update("adults", e.target.value)}
-                className="mt-1 w-full rounded-xl border px-2 py-1"
                 min={0}
+                onChange={(e) => update("adults", e.target.value)}
+                className={inputClass}
               />
             </div>
             <div>
-              <label className="text-sm">Children</label>
+              <label className={smallLabel}>Children</label>
               <input
                 type="number"
                 value={form.children}
-                onChange={(e) => update("children", e.target.value)}
-                className="mt-1 w-full rounded-xl border px-2 py-1"
                 min={0}
+                onChange={(e) => update("children", e.target.value)}
+                className={inputClass}
               />
             </div>
-            <div>
-              <label className="text-sm">Room Type</label>
-              <select
-                value={form.roomType}
-                onChange={(e) => update("roomType", e.target.value)}
-                className="mt-1 w-full rounded-xl border px-2 py-1"
-              >
-                <option value="">-Select-</option>
-                {roomTypes.map((rt) => (
-                  <option key={rt} value={rt}>
-                    {rt}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="text-sm">Room</label>
-              <select
-                value={form.roomId}
-                onChange={(e) => update("roomId", e.target.value)}
-                className="mt-1 w-full rounded-xl border px-2 py-1"
-              >
-                <option value="">-Select-</option>
-                {rooms
-                  .filter((r) => !form.roomType || r.type === form.roomType)
-                  .map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name}
-                    </option>
-                  ))}
-              </select>
-            </div>
+            <ModernDropdown
+              label="Room Type"
+              options={roomTypes}
+              value={form.roomType}
+              onChange={(v) => update("roomType", v)}
+            />
+            <ModernDropdown
+              label="Room"
+              options={rooms
+                .filter((r) => !form.roomType || r.type === form.roomType)
+                .map((r) => r.name)}
+              value={rooms.find((r) => r.id === form.roomId)?.name || ""}
+              onChange={(v) => {
+                const room = rooms.find((r) => r.name === v);
+                update("roomId", room?.id || "");
+              }}
+            />
           </div>
         </div>
 
         {/* Guest Information */}
-        <div className="card p-4">
-          <div className="font-medium mb-3">Guest Information</div>
+        <div className={cardClass}>
+          <div className={sectionLabel}>Guest Information</div>
           <div className="grid gap-3">
             <div>
-              <label className="text-sm">Full Name</label>
+              <label className={smallLabel}>Full Name</label>
               <input
                 value={form.guest}
                 onChange={(e) => update("guest", e.target.value)}
-                className="mt-1 w-full rounded-xl border px-2 py-1"
+                className={inputClass}
                 placeholder="Full Name"
               />
             </div>
+
             <div className="grid md:grid-cols-2 gap-3">
               <div>
-                <label className="text-sm">Mobile</label>
+                <label className={smallLabel}>Mobile</label>
                 <input
                   value={form.mobile}
                   onChange={(e) => update("mobile", e.target.value)}
-                  className="mt-1 w-full rounded-xl border px-2 py-1"
+                  className={inputClass}
                   placeholder="Mobile"
                 />
               </div>
               <div>
-                <label className="text-sm">Email</label>
+                <label className={smallLabel}>Email</label>
                 <input
                   value={form.email}
                   onChange={(e) => update("email", e.target.value)}
-                  className="mt-1 w-full rounded-xl border px-2 py-1"
+                  className={inputClass}
                   placeholder="Email"
                 />
               </div>
             </div>
+
             <div>
-              <label className="text-sm">Address</label>
+              <label className={smallLabel}>Address</label>
               <input
                 value={form.address}
                 onChange={(e) => update("address", e.target.value)}
-                className="mt-1 w-full rounded-xl border px-2 py-1"
+                className={inputClass}
                 placeholder="Address"
               />
             </div>
+
+            {/* Country / State / City / Zip */}
             <div className="grid md:grid-cols-4 gap-3">
+              {/* Country */}
               <div>
-                <label className="text-sm">Country</label>
-                <input
+                <label className={smallLabel}>Country</label>
+                <select
                   value={form.country}
-                  onChange={(e) => update("country", e.target.value)}
-                  className="mt-1 w-full rounded-xl border px-2 py-1"
-                  placeholder="Country"
-                />
+                  onChange={(e) => {
+                    update("country", e.target.value);
+                    update("state", "");
+                    update("city", "");
+                  }}
+                  className={inputClass}
+                >
+                  <option value="">Select Country</option>
+                  {Country.getAllCountries().map((c) => (
+                    <option key={c.isoCode} value={c.isoCode}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
               </div>
+
+              {/* State */}
               <div>
-                <label className="text-sm">State</label>
-                <input
+                <label className={smallLabel}>State</label>
+                <select
                   value={form.state}
-                  onChange={(e) => update("state", e.target.value)}
-                  className="mt-1 w-full rounded-xl border px-2 py-1"
-                  placeholder="State"
-                />
+                  onChange={(e) => {
+                    update("state", e.target.value);
+                    update("city", "");
+                  }}
+                  className={inputClass}
+                  disabled={!form.country}
+                >
+                  <option value="">Select State</option>
+                  {form.country &&
+                    State.getStatesOfCountry(form.country).map((s) => (
+                      <option key={s.isoCode} value={s.isoCode}>
+                        {s.name}
+                      </option>
+                    ))}
+                </select>
               </div>
+
+              {/* City */}
               <div>
-                <label className="text-sm">City</label>
-                <input
+                <label className={smallLabel}>City</label>
+                <select
                   value={form.city}
                   onChange={(e) => update("city", e.target.value)}
-                  className="mt-1 w-full rounded-xl border px-2 py-1"
-                  placeholder="City"
-                />
+                  className={inputClass}
+                  disabled={!form.state}
+                >
+                  <option value="">Select City</option>
+                  {form.country &&
+                    form.state &&
+                    City.getCitiesOfState(form.country, form.state).map((c) => (
+                      <option key={c.name} value={c.name}>
+                        {c.name}
+                      </option>
+                    ))}
+                </select>
               </div>
+
+              {/* Zip */}
               <div>
-                <label className="text-sm">Zip</label>
+                <label className={smallLabel}>Zip</label>
                 <input
                   value={form.zip}
                   onChange={(e) => update("zip", e.target.value)}
-                  className="mt-1 w-full rounded-xl border px-2 py-1"
+                  className={inputClass}
                   placeholder="Zip Code"
                 />
               </div>
@@ -315,16 +332,18 @@ export default function InsertTransaction() {
         </div>
 
         {/* Folio & Payments */}
-        <div className="card p-4">
+        <div className={cardClass}>
           <div className="flex items-center justify-between">
-            <div className="font-medium">Folio & Payments</div>
-            <div className="text-sm text-slate-500">Charges total: ₹{totalCharges.toFixed(2)}</div>
+            <div className={sectionLabel}>Folio & Payments</div>
+            <div className="text-sm text-slate-500 dark:text-slate-400">
+              Charges total: ₹{totalCharges.toFixed(2)}
+            </div>
           </div>
 
-          <div className="mt-3 md:flex md:gap-4">
-            {/* Charges column */}
-            <div className="flex-1">
-              <div className="text-xs text-slate-500 mb-2">Charges</div>
+          <div className="md:flex md:gap-4 mt-2">
+            {/* Charges */}
+            <div className="flex-1 mb-4 md:mb-0">
+              <div className="text-xs text-slate-500 dark:text-slate-400 mb-2">Charges</div>
               <div className="max-h-56 overflow-auto space-y-2">
                 {form.folio.length === 0 && (
                   <div className="text-xs text-slate-400">No charges yet</div>
@@ -332,22 +351,21 @@ export default function InsertTransaction() {
                 {form.folio.map((c) => (
                   <div
                     key={c.id}
-                    className="flex gap-2 items-center border rounded-xl px-3 py-2"
+                    className="flex gap-2 items-center border rounded-xl px-3 py-2
+                               border-slate-200 dark:border-slate-700"
                   >
                     <input
                       value={c.label}
                       onChange={(e) => updateCharge(c.id, "label", e.target.value)}
                       placeholder="Description"
-                      className="flex-1 text-sm border rounded px-2 py-1"
+                      className={inputClass + " flex-1"}
                     />
                     <input
                       type="number"
                       step="0.01"
                       value={c.amount}
-                      onChange={(e) =>
-                        updateCharge(c.id, "amount", e.target.value)
-                      }
-                      className="w-28 text-sm border rounded px-2 py-1"
+                      onChange={(e) => updateCharge(c.id, "amount", e.target.value)}
+                      className={inputClass + " w-28"}
                     />
                     <button
                       type="button"
@@ -362,15 +380,17 @@ export default function InsertTransaction() {
               <button
                 type="button"
                 onClick={addCharge}
-                className="mt-2 px-3 py-1 rounded-xl border text-sm"
+                className="mt-2 px-3 py-1 rounded-xl border text-sm
+                           border-slate-300 dark:border-slate-600
+                           hover:bg-slate-50 dark:hover:bg-slate-800"
               >
                 + Add Charge
               </button>
             </div>
 
-            {/* Payments column */}
-            <div className="flex-1 mt-4 md:mt-0">
-              <div className="text-xs text-slate-500 mb-2">Payments</div>
+            {/* Payments */}
+            <div className="flex-1">
+              <div className="text-xs text-slate-500 dark:text-slate-400 mb-2">Payments</div>
               <div className="max-h-56 overflow-auto space-y-2">
                 {form.payments.length === 0 && (
                   <div className="text-xs text-slate-400">No payments</div>
@@ -378,22 +398,21 @@ export default function InsertTransaction() {
                 {form.payments.map((p) => (
                   <div
                     key={p.id}
-                    className="flex gap-2 items-center border rounded-xl px-3 py-2"
+                    className="flex gap-2 items-center border rounded-xl px-3 py-2
+                               border-slate-200 dark:border-slate-700"
                   >
                     <input
                       value={p.mode}
                       onChange={(e) => updatePayment(p.id, "mode", e.target.value)}
                       placeholder="Mode"
-                      className="flex-1 text-sm border rounded px-2 py-1"
+                      className={inputClass + " flex-1"}
                     />
                     <input
                       type="number"
                       step="0.01"
                       value={p.amount}
-                      onChange={(e) =>
-                        updatePayment(p.id, "amount", e.target.value)
-                      }
-                      className="w-28 text-sm border rounded px-2 py-1"
+                      onChange={(e) => updatePayment(p.id, "amount", e.target.value)}
+                      className={inputClass + " w-28"}
                     />
                     <button
                       type="button"
@@ -408,85 +427,54 @@ export default function InsertTransaction() {
               <button
                 type="button"
                 onClick={addPayment}
-                className="mt-2 px-3 py-1 rounded-xl border text-sm"
+                className="mt-2 px-3 py-1 rounded-xl border text-sm
+                           border-slate-300 dark:border-slate-600
+                           hover:bg-slate-50 dark:hover:bg-slate-800"
               >
                 + Add Payment
               </button>
-
-              <div className="mt-3 text-sm">
-                <div>Total Paid: ₹{totalPaid.toFixed(2)}</div>
+              <div className="mt-3 text-sm text-slate-700 dark:text-slate-300">
+                Total Paid: ₹{totalPaid.toFixed(2)}
               </div>
             </div>
           </div>
         </div>
 
         {/* Reservation Summary */}
-        <div className="card p-4">
-          <div className="font-medium mb-3">Reservation Summary</div>
+        <div className={cardClass}>
+          <div className={sectionLabel + " mb-2"}>Reservation Summary</div>
           <div className="grid gap-3 md:grid-cols-2">
-            <div>
-              <label className="text-sm">Room Charges</label>
-              <input
-                type="number"
-                step="0.01"
-                value={form.roomCharge}
-                onChange={(e) => update("roomCharge", e.target.value)}
-                className="mt-1 w-full rounded-xl border px-2 py-1"
-              />
-            </div>
-            <div>
-              <label className="text-sm">Extra Charges</label>
-              <input
-                type="number"
-                step="0.01"
-                value={form.extraCharges}
-                onChange={(e) => update("extraCharges", e.target.value)}
-                className="mt-1 w-full rounded-xl border px-2 py-1"
-              />
-            </div>
-            <div>
-              <label className="text-sm">Discount</label>
-              <input
-                type="number"
-                step="0.01"
-                value={form.discount}
-                onChange={(e) => update("discount", e.target.value)}
-                className="mt-1 w-full rounded-xl border px-2 py-1"
-              />
-            </div>
-            <div>
-              <label className="text-sm">Taxes</label>
-              <input
-                type="number"
-                step="0.01"
-                value={form.taxes}
-                onChange={(e) => update("taxes", e.target.value)}
-                disabled={form.taxExempt}
-                className="mt-1 w-full rounded-xl border px-2 py-1"
-              />
-            </div>
+            {["roomCharge", "extraCharges", "discount", "taxes"].map((field) => (
+              <div key={field}>
+                <label className={smallLabel}>
+                  {field.replace(/([A-Z])/g, " $1").replace(/^./, (str) => str.toUpperCase())}
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={form[field]}
+                  onChange={(e) => update(field, e.target.value)}
+                  disabled={field === "taxes" && form.taxExempt}
+                  className={inputClass}
+                />
+              </div>
+            ))}
           </div>
 
-          {/* Bill To Section */}
-          <div className="mt-4 grid md:grid-cols-2 gap-3">
-            <div>
-              <label className="text-sm">Bill To</label>
-              <select
-                value={form.billTo}
-                onChange={(e) => update("billTo", e.target.value)}
-                className="mt-1 w-full rounded-xl border px-2 py-1"
-              >
-                <option>Guest</option>
-                <option>Company</option>
-              </select>
-            </div>
+          <div className="grid md:grid-cols-2 gap-3 mt-4">
+            <ModernDropdown
+              label="Bill To"
+              options={["Guest", "Company"]}
+              value={form.billTo}
+              onChange={(v) => update("billTo", v)}
+            />
             {form.billTo === "Company" && (
               <div>
-                <label className="text-sm">Company Name</label>
+                <label className={smallLabel}>Company Name</label>
                 <input
                   value={form.companyName}
                   onChange={(e) => update("companyName", e.target.value)}
-                  className="mt-1 w-full rounded-xl border px-2 py-1"
+                  className={inputClass}
                   placeholder="Company Name"
                 />
               </div>
@@ -494,8 +482,10 @@ export default function InsertTransaction() {
           </div>
 
           <div className="mt-4 flex justify-between text-sm font-medium">
-            <span>Net Payable</span>
-            <span>₹{netPayable.toFixed(2)}</span>
+            <span className="text-slate-700 dark:text-slate-300">Net Payable</span>
+            <span className="text-slate-900 dark:text-slate-100">
+              ₹{netPayable.toFixed(2)}
+            </span>
           </div>
           <div className="flex justify-between text-sm font-medium text-red-600">
             <span>Balance</span>
@@ -504,29 +494,29 @@ export default function InsertTransaction() {
         </div>
 
         {/* Notes */}
-        <div className="card p-4 space-y-3">
+        <div className={cardClass}>
           <div>
-            <label className="text-sm">Special Instructions</label>
+            <label className={smallLabel}>Special Instructions</label>
             <textarea
               value={form.specialInstructions}
               onChange={(e) => update("specialInstructions", e.target.value)}
-              className="mt-1 w-full rounded-xl border px-2 py-1"
+              className={inputClass}
               rows={2}
             />
           </div>
           <div>
-            <label className="text-sm">Internal Notes</label>
+            <label className={smallLabel}>Internal Notes</label>
             <textarea
               value={form.internalNotes}
               onChange={(e) => update("internalNotes", e.target.value)}
-              className="mt-1 w-full rounded-xl border px-2 py-1"
+              className={inputClass}
               rows={2}
             />
           </div>
         </div>
 
         {/* Footer Buttons */}
-        <div className="flex flex-wrap justify-end gap-3 pt-4 border-t">
+        <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
           <button
             type="submit"
             className="px-5 py-2 rounded-xl bg-indigo-600 text-white font-medium shadow-sm hover:bg-indigo-700"
