@@ -6,7 +6,7 @@ export default function Login({ onLogin }) {
   const [form, setForm] = useState({
     username: "",
     password: "",
-    propertyCode: "SJ123", // 🔹 mock property code
+    propertyCode: "SJ123", // mock property code
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -14,7 +14,7 @@ export default function Login({ onLogin }) {
   const navigate = useNavigate();
 
   const handleChange = (e) =>
-    setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
   // ---------------- Hardcoded Login ----------------
   const handleLogin = async (e) => {
@@ -23,7 +23,6 @@ export default function Login({ onLogin }) {
     setError("");
 
     try {
-      // 🔐 Hardcoded credentials
       const VALID_USERNAME = "grabby";
       const VALID_PASSWORD = "grab007";
       const MOCK_PROPERTY_CODE = "SJ123";
@@ -32,7 +31,6 @@ export default function Login({ onLogin }) {
         form.username === VALID_USERNAME &&
         form.password === VALID_PASSWORD
       ) {
-        // Fake user data for rest of app
         const userData = {
           UserId: 1,
           UserName: form.username,
@@ -59,10 +57,9 @@ export default function Login({ onLogin }) {
 
   return (
     <div className="relative min-h-screen overflow-hidden">
-      {/* Urban / modern background layers */}
+      {/* Background layers */}
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[#0b1020]" />
 
-      {/* mesh glows */}
       <div
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
@@ -75,7 +72,6 @@ export default function Login({ onLogin }) {
         }}
       />
 
-      {/* fine grid */}
       <div
         className="pointer-events-none absolute inset-0 -z-10 opacity-25"
         style={{
@@ -91,7 +87,6 @@ export default function Login({ onLogin }) {
         }}
       />
 
-      {/* film grain (SVG turbulence) */}
       <div
         className="pointer-events-none absolute inset-0 -z-10 opacity-[0.06] mix-blend-overlay"
         style={{
@@ -100,7 +95,6 @@ export default function Login({ onLogin }) {
         }}
       />
 
-      {/* subtle bottom vignette */}
       <div
         className="pointer-events-none absolute inset-x-0 bottom-0 h-64 -z-10"
         style={{ background: "linear-gradient(to top, rgba(0,0,0,.55), transparent)" }}
@@ -108,7 +102,6 @@ export default function Login({ onLogin }) {
 
       {/* Centered content */}
       <div className="relative z-10 flex min-h-screen items-center justify-center p-6">
-        {/* Login Card (glassy) */}
         <div className="w-full max-w-md rounded-2xl bg-white/10 backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,.45)] border border-white/15 p-8 text-white">
           <div className="flex items-center justify-center gap-2 mb-6">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-400 to-blue-500 shadow-lg shadow-cyan-500/20">
@@ -164,7 +157,7 @@ export default function Login({ onLogin }) {
                 type="text"
                 name="propertyCode"
                 value={form.propertyCode}
-                readOnly // 🔒 fixed mock property code
+                readOnly // fixed mock property code
                 className="w-full rounded-xl px-4 py-2 bg-white/10 border border-white/20 text-white placeholder-white/60 focus:ring-2 focus:ring-cyan-400/60 outline-none"
               />
               <p className="text-[10px] text-white/60 mt-1">
@@ -191,7 +184,8 @@ export default function Login({ onLogin }) {
           </p>
 
           <p className="text-[11px] text-center mt-2 text-white/40">
-            Demo credentials: <b>grabby / grab007</b> &nbsp;|&nbsp; Property Code: <b>SJ123</b>
+            Demo credentials: <b>grabby / grab007</b> &nbsp;|&nbsp; Property Code:{" "}
+            <b>SJ123</b>
           </p>
         </div>
       </div>
