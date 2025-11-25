@@ -3,7 +3,11 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function Login({ onLogin }) {
-  const [form, setForm] = useState({ username: "", password: "", propertyCode: "" });
+  const [form, setForm] = useState({
+    username: "",
+    password: "",
+    propertyCode: "SJ123", // 🔹 mock property code
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -19,15 +23,16 @@ export default function Login({ onLogin }) {
     setError("");
 
     try {
-      // Hardcoded credentials
+      // 🔐 Hardcoded credentials
       const VALID_USERNAME = "grabby";
       const VALID_PASSWORD = "grab007";
+      const MOCK_PROPERTY_CODE = "SJ123";
 
       if (
         form.username === VALID_USERNAME &&
         form.password === VALID_PASSWORD
       ) {
-        // Fake user data for the rest of the app to use
+        // Fake user data for rest of app
         const userData = {
           UserId: 1,
           UserName: form.username,
@@ -35,7 +40,7 @@ export default function Login({ onLogin }) {
           Address: "Demo Address",
           company: { CompanyId: 1, CompanyName: "Demo Company" },
           year: { YearID: 1, YearName: "2024-2025" },
-          propertyCode: form.propertyCode || null,
+          propertyCode: form.propertyCode || MOCK_PROPERTY_CODE,
         };
 
         localStorage.setItem("user", JSON.stringify(userData));
@@ -159,11 +164,12 @@ export default function Login({ onLogin }) {
                 type="text"
                 name="propertyCode"
                 value={form.propertyCode}
-                onChange={handleChange}
-                required
-                placeholder="Enter Property Code"
+                readOnly // 🔒 fixed mock property code
                 className="w-full rounded-xl px-4 py-2 bg-white/10 border border-white/20 text-white placeholder-white/60 focus:ring-2 focus:ring-cyan-400/60 outline-none"
               />
+              <p className="text-[10px] text-white/60 mt-1">
+                Demo property code: <b>SJ123</b>
+              </p>
             </div>
 
             <button
@@ -185,7 +191,7 @@ export default function Login({ onLogin }) {
           </p>
 
           <p className="text-[11px] text-center mt-2 text-white/40">
-            Demo credentials: <b>grabby / grab007</b>
+            Demo credentials: <b>grabby / grab007</b> &nbsp;|&nbsp; Property Code: <b>SJ123</b>
           </p>
         </div>
       </div>
